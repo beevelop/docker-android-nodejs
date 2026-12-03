@@ -8,45 +8,37 @@
 ![CalVer](https://img.shields.io/badge/CalVer-YYYY.MM.MICRO-22bfda.svg?style=for-the-badge)
 [![Beevelop](https://img.shields.io/badge/-%20Made%20with%20%F0%9F%8D%AF%20by%20%F0%9F%90%9Dvelop-blue.svg?style=for-the-badge)](https://beevelop.com)
 
-# Docker Android + Node.js - Hybrid Mobile Development
+# Android SDK and Node.js in Docker
 
-> Complete development environment combining Android SDK with Node.js LTS for React Native, Cordova, and Ionic mobile app development.
+Build hybrid mobile apps on Linux x86-64 with Android SDK tools and Node.js. This image supplies the toolchain for Beevelop's Cordova and Ionic images.
 
-## What's Included
+## What's included
 
-**Based on [beevelop/android](https://github.com/beevelop/docker-android)**
+- Node.js 24.23.0 LTS with its bundled npm 11.21.3
+- Yarn Classic 1.22.22 (`yarn` and `yarnpkg`)
+- OpenJDK 17, Gradle, Maven, Ant, and the Android SDK from the pinned [Beevelop Android image](https://github.com/beevelop/docker-android)
 
-- Java `17.0.16`
-- Gradle `8.12` (Groovy: `3.0.22`)
-- Apache Maven `3.8.7`
-- Ant `1.10.14`
-- Node.js `v22.18.0`
-- npm `11.5.2`
+## Use the image
 
-## Usage
-
-### Pull and Run
-
-```bash
-# Pull the latest release
-docker pull beevelop/android-nodejs:v2025.08.3
-
-# Run interactively
-docker run --rm -it beevelop/android-nodejs:v2025.08.3 bash
-
-# Build from source
-docker build -t beevelop/android-nodejs github.com/beevelop/docker-android-nodejs
+```sh
+docker pull --platform linux/amd64 beevelop/android-nodejs:latest
+docker run --rm --platform linux/amd64 beevelop/android-nodejs:latest node --version
 ```
 
-### Use as Base Image
+Pin a release tag in CI from the [published releases](https://github.com/beevelop/docker-android-nodejs/releases). On an ARM host, Docker needs x86-64 emulation to run this image. For Android SDK locations and license acceptance, see the [Android image README](https://github.com/beevelop/docker-android#use-the-image).
 
-```Dockerfile
-FROM beevelop/android-nodejs:v2025.08.3
+## Build and verify locally
+
+From the cloned repository:
+
+```sh
+docker buildx build --platform linux/amd64 --load -t android-nodejs:local .
+docker run --rm --platform linux/amd64 android-nodejs:local sh -ec 'node --version; npm --version; yarn --version; sdkmanager --version'
 ```
 
----
+The Dockerfile pins the Android base by digest. After an upstream Android image update, review the new digest and rerun CI. To test against an unpublished local Android build, pass `--build-arg ANDROID_IMAGE=android:local`.
 
-# All Docker Images
+## Related Beevelop images
 
 | Badge | Pulls | Build Status | Release Date | Release |
 | --- | --- | --- | --- | --- |
@@ -57,11 +49,3 @@ FROM beevelop/android-nodejs:v2025.08.3
 | [![cordova](https://img.shields.io/badge/beevelop%2Fcordova-grey?style=flat-square&logo=github)](https://github.com/beevelop/docker-cordova) | ![Docker Pulls](https://img.shields.io/docker/pulls/beevelop/cordova.svg?style=flat-square) | ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/beevelop/docker-cordova/docker.yml?style=flat-square) | ![GitHub Release Date](https://img.shields.io/github/release-date/beevelop/docker-cordova?style=flat-square) | ![GitHub release](https://img.shields.io/github/release/beevelop/docker-cordova.svg?style=flat-square) |
 | [![ionic](https://img.shields.io/badge/beevelop%2Fionic-grey?style=flat-square&logo=github)](https://github.com/beevelop/docker-ionic) | ![Docker Pulls](https://img.shields.io/docker/pulls/beevelop/ionic.svg?style=flat-square) | ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/beevelop/docker-ionic/docker.yml?style=flat-square) | ![GitHub Release Date](https://img.shields.io/github/release-date/beevelop/docker-ionic?style=flat-square) | ![GitHub release](https://img.shields.io/github/release/beevelop/docker-ionic.svg?style=flat-square) |
 | [![nginx-basic-auth](https://img.shields.io/badge/beevelop%2Fnginx_basic_auth-grey?style=flat-square&logo=github)](https://github.com/beevelop/docker-nginx-basic-auth) | ![Docker Pulls](https://img.shields.io/docker/pulls/beevelop/nginx-basic-auth.svg?style=flat-square) | ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/beevelop/docker-nginx-basic-auth/docker.yml?style=flat-square) | ![GitHub Release Date](https://img.shields.io/github/release-date/beevelop/docker-nginx-basic-auth?style=flat-square) | ![GitHub release](https://img.shields.io/github/release/beevelop/docker-nginx-basic-auth.svg?style=flat-square) |
-
----
-
-![Beevelop's Docker Image Hierarchy](https://gist.githubusercontent.com/beevelop/b0cddab7209a683c77560d06ff00bc8e/raw/15429ee1d02e2c4dc019b760ca8c7ceff5911b82/hierarchy.png)
-
-### Use tags where possible, because
-
-![One does not simply use latest](https://i.imgflip.com/1fgwxr.jpg)
