@@ -25,7 +25,9 @@ docker pull --platform linux/amd64 beevelop/android-nodejs:latest
 docker run --rm --platform linux/amd64 beevelop/android-nodejs:latest node --version
 ```
 
-Pin a release tag in CI from the [published releases](https://github.com/beevelop/docker-android-nodejs/releases). On an ARM host, Docker needs x86-64 emulation to run this image. For Android SDK locations and license acceptance, see the [Android image README](https://github.com/beevelop/docker-android#use-the-image).
+Pin a release tag in CI from the [published releases](https://github.com/beevelop/docker-android-nodejs/releases). On an ARM host, Docker needs x86-64 emulation to run this image.
+
+The Android base image sets `ANDROID_HOME` and `ANDROID_SDK_ROOT` to `/opt/android`. Follow Google’s instructions when your build requires SDK license acceptance. [Android base Dockerfile](https://github.com/beevelop/docker-android/blob/latest/Dockerfile) · [SDK license instructions](https://developer.android.com/tools/sdkmanager#accept-licenses)
 
 ## Build and verify locally
 
@@ -36,7 +38,16 @@ docker buildx build --platform linux/amd64 --load -t android-nodejs:local .
 docker run --rm --platform linux/amd64 android-nodejs:local sh -ec 'node --version; npm --version; yarn --version; sdkmanager --version'
 ```
 
-The Dockerfile pins the Android base by digest. After an upstream Android image update, review the new digest and rerun CI. To test against an unpublished local Android build, pass `--build-arg ANDROID_IMAGE=android:local`.
+The Dockerfile pins the Android base by digest. After an upstream Android image update, review the new digest and rerun CI.
+
+To test against `android:local` in your Docker engine’s image store, use a Buildx builder with the `docker` driver. Check the builder name with `docker buildx ls` and substitute it for `default` if needed.
+
+```sh
+docker buildx build --builder default --platform linux/amd64 --load \
+  --build-arg ANDROID_IMAGE=android:local -t android-nodejs:local .
+```
+
+With the `docker-container` driver, set `ANDROID_IMAGE` to an image reference in a registry the builder can access.
 
 ## All Docker images
 
