@@ -38,7 +38,7 @@ docker buildx build --platform linux/amd64 --load -t android-nodejs:local .
 docker run --rm --platform linux/amd64 android-nodejs:local sh -ec 'node --version; npm --version; yarn --version; sdkmanager --version'
 ```
 
-The Dockerfile pins the Android base by digest. After an upstream Android image update, review the new digest and rerun CI.
+The Dockerfile pins the Android base by digest. To adopt a new parent image, replace the pinned digest in the Dockerfile before running CI. When Dependabot opens the update, review the digest change and the PR checks.
 
 To test against `android:local` in your Docker engine’s image store, use a Buildx builder with the `docker` driver. Check the builder name with `docker buildx ls` and substitute it for `default` if needed.
 
