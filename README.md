@@ -14,7 +14,7 @@ Build hybrid mobile apps on Linux x86-64 with Android SDK tools and Node.js. Thi
 
 ## What's included
 
-- Node.js 24.23.0 LTS with its bundled npm 11.21.3
+- Node.js 24.23.0 LTS with npm 11.21.3, patched to use tar 8.1.2 for package archives
 - Yarn Classic 1.22.22 (`yarn` and `yarnpkg`)
 - OpenJDK 17, Gradle, Maven, Ant, and the Android SDK from the pinned [Beevelop Android image](https://github.com/beevelop/docker-android)
 
@@ -48,6 +48,14 @@ docker buildx build --builder default --platform linux/amd64 --load \
 ```
 
 With the `docker-container` driver, set `ANDROID_IMAGE` to an image reference in a registry the builder can access.
+
+Run the same offline npm archive smoke test as CI to check packing, installation, diffs, and Node.js header extraction.
+
+```sh
+docker run --rm --network none -i android-nodejs:local sh < .github/scripts/npm-archive-smoke.sh
+```
+
+The Dockerfile verifies the tar archive with SHA-512 and applies a patch specific to npm 11.21.3. Review the patch when updating the Node.js release and remove it once bundled npm has migrated to tar 8. [Tar 8 migration guide](https://github.com/isaacs/node-tar/blob/v8.1.2/README.md#migration-from-version-7) · [Pacote migration](https://github.com/npm/pacote/pull/549)
 
 ## All Docker images
 

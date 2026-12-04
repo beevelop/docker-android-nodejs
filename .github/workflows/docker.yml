@@ -56,9 +56,12 @@ jobs:
               gradle --version
               test "$(node --version)" = "v$NODE_VERSION"
               npm --version
+              npx --version
               test "$(yarn --version)" = "$YARN_VERSION"
               test "$(yarnpkg --version)" = "$YARN_VERSION"
           '
+      - name: Smoke-test npm package archives
+        run: docker run --rm --network none -i "$LOCAL_IMAGE" sh < .github/scripts/npm-archive-smoke.sh
       - name: Log in to Docker Hub
         if: env.PUBLISH == 'true'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0

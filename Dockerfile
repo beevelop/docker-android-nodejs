@@ -18,8 +18,9 @@ ARG NODE_SHA256=87245483164e626bcc267117435d5642609c53df37a26cc51d9545cc9956b49a
 ARG YARN_SHA256=c17d3797fb9a9115bf375e31bfd30058cac6bc9c3b8807a3d8cb2094794b51ca
 ARG TARGETARCH
 
-# Preserve the npm version bundled with Node.js for this release.
-RUN set -eu; \
+# Port npm 11.21.3's archive calls until Node ships npm with tar 8 support.
+RUN --mount=type=bind,source=patches/npm-11.21.3-tar-8.patch,target=/tmp/npm-tar.patch \
+    set -eu; \
     test "$TARGETARCH" = amd64; \
     tmp_dir="$(mktemp -d)"; \
     trap 'rm -rf "$tmp_dir"' EXIT; \
@@ -28,6 +29,21 @@ RUN set -eu; \
         --output "$tmp_dir/node.tar.gz"; \
     printf '%s  %s\n' "$NODE_SHA256" "$tmp_dir/node.tar.gz" | sha256sum --check --strict; \
     tar -xzf "$tmp_dir/node.tar.gz" -C /usr/local --strip-components=1 --no-same-owner; \
+    test "$(npm --version)" = 11.21.3; \
+    npm_dir=/usr/local/lib/node_modules/npm; \
+    npm_tar_dir="$npm_dir/node_modules/tar"; \
+    test "$(node -p "require('$npm_tar_dir/package.json').version")" = 7.5.22; \
+    curl --fail --silent --show-error --location --retry 3 \
+        https://registry.npmjs.org/tar/-/tar-8.1.2.tgz \
+        --output "$tmp_dir/npm-tar.tgz"; \
+    printf '%s  %s\n' cb37600ca3ea445944601b532553fdd614f6cf24f069d4730002e519c7261a1358b9c576889c928502d3752021fd863d79f2e68cd8e492db2f03085583a4a27f "$tmp_dir/npm-tar.tgz" | sha512sum --check --strict; \
+    apt-get update; \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends patch; \
+    rm -rf /var/lib/apt/lists/*; \
+    patch --batch --forward --fuzz=0 -p1 -d "$npm_dir" < /tmp/npm-tar.patch; \
+    rm -rf "$npm_tar_dir"; \
+    mkdir "$npm_tar_dir"; \
+    tar -xzf "$tmp_dir/npm-tar.tgz" -C "$npm_tar_dir" --strip-components=1 --no-same-owner; \
     curl --fail --silent --show-error --location --retry 3 \
         "https://registry.npmjs.org/yarn/-/yarn-${YARN_VERSION}.tgz" \
         --output "$tmp_dir/yarn.tgz"; \
