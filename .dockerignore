@@ -1,2 +1,5 @@
 *
 !Dockerfile
+!patches/
+patches/*
+!patches/npm-11.21.3-tar-8.patch
