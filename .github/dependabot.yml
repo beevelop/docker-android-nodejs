@@ -13,6 +13,9 @@ updates:
     directory: "/"
     schedule:
       interval: "daily"
+    cooldown:
+      exclude:
+        - "beevelop/android"
     open-pull-requests-limit: 1
     groups:
       docker:
