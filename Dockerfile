@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 ARG ANDROID_IMAGE=android-parent
-FROM beevelop/android:latest@sha256:d2a17e6ac28a1de004df89ca40c9abf244f7e7f8070d6c2ccca200a9d6981c38 AS android-parent
+FROM beevelop/android:latest@sha256:eb76b78b2049081411be9904e5b2ea404d1beb137b506a09d276d649f463f6f0 AS android-parent
 FROM ${ANDROID_IMAGE}
 
 LABEL org.opencontainers.image.title="Beevelop Android + Node.js Image" \
